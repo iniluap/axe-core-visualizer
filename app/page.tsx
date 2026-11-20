@@ -1,7 +1,7 @@
-import { results, getAllViolatedRules } from '@/lib/axe';
+import { getAllViolatedRules } from '@/lib/axe';
 
 export default function Home() {
-  const allViolations = getAllViolatedRules(results);
+  const allViolations = getAllViolatedRules();
   return (
     <>
       <h1>Total results</h1>

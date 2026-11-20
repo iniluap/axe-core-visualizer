@@ -13,7 +13,7 @@ export default async function ViolationPage({
 
   return (
     <section>
-      <h1>{violation?.id}</h1>
+      <h1>{violation?.target}</h1>
     </section>
   );
 }

@@ -1,26 +1,50 @@
-import { results, getAllViolatedRules, getViolationNodes } from '@/lib/axe';
+import { getViolationNodes } from '@/lib/axe';
 import Link from 'next/link';
 import { ImpactBadge } from '@/components/badge';
+import {
+  Table,
+  TableBody,
+  TableCaption,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow
+} from '@/components/ui/table';
 
 export default function Violations() {
-  const allViolatedRules = getAllViolatedRules(results);
-  const allViolationNodes = getViolationNodes(allViolatedRules);
+  const allViolationNodes = getViolationNodes();
 
   return (
     <>
       <h1>All violations</h1>
-      <ul className="w-full">
-        {allViolationNodes.map((violation) => (
-          <li
-            key={violation.id}
-            className="flex justify-between">
-            <Link href={`/violations/${violation.rule.id}`}>
-              {violation.rule.id} | {violation.target}
-            </Link>
-            <ImpactBadge impact={violation.impact!} />
-          </li>
-        ))}
-      </ul>
+
+      <Table>
+        <TableCaption>
+          A list of all elements that cause an accessibility violation.
+        </TableCaption>
+        <TableHeader>
+          <TableRow>
+            <TableHead>Target</TableHead>
+            <TableHead>Rule id</TableHead>
+            <TableHead>Impact</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {allViolationNodes.map((violation) => (
+            <TableRow key={violation.id}>
+              <TableCell className="font-medium">
+                <Link href={`/violations/${violation.id}`}>
+                  {violation.target}
+                </Link>
+              </TableCell>
+              <TableCell> {violation.rule.id}</TableCell>
+              <TableCell>
+                <ImpactBadge impact={violation.impact!} />
+              </TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
     </>
   );
 }
