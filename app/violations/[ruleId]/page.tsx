@@ -1,6 +1,17 @@
 import { notFound } from 'next/navigation';
 import { getViolationById } from '@/lib/axe';
+import { htmlStringToArray } from '@/lib/utils';
 import { ImpactBadge } from '@/components/badge';
+import { HighlightedCodeBlock } from '@/components/highlightedCodeBlock';
+import {
+  CodeBlock,
+  CodeBlockHeader,
+  CodeBlockTitle,
+  CodeBlockActions,
+  CodeBlockCopyButton,
+  CodeBlockContent
+} from '@/components/ui/code-block';
+import { FileCodeCorner } from 'lucide-react';
 
 export default async function ViolationPage({
   params
@@ -12,6 +23,8 @@ export default async function ViolationPage({
 
   if (!violation) notFound();
 
+  const violationHtml = htmlStringToArray(violation.html);
+
   return (
     <section>
       <h1>
@@ -20,9 +33,25 @@ export default async function ViolationPage({
       <ImpactBadge impact={violation.impact!} />
       <p>{violation.rule.description}</p>
       <div>
-        <span>Target element&apos;s tree:</span>
-        <pre>{violation.ancestry}</pre>
-        <code>{violation.html}</code>
+        <CodeBlock>
+          <CodeBlockHeader>
+            <CodeBlockTitle>
+              <FileCodeCorner />
+              {violation.ancestry}
+            </CodeBlockTitle>
+            <CodeBlockActions>
+              <CodeBlockCopyButton value={violation.html} />
+            </CodeBlockActions>
+          </CodeBlockHeader>
+          <CodeBlockContent wrap={true}>
+            {violationHtml.map((line, index) => (
+              <HighlightedCodeBlock
+                line={line}
+                key={index}
+              />
+            ))}
+          </CodeBlockContent>
+        </CodeBlock>
       </div>
       <p>
         Learn more about this type of violation:{' '}
